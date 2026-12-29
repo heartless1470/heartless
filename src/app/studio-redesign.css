@@ -12,7 +12,7 @@
 .studio-redesign .hero {min-height:auto;padding:145px 0 48px;}
 .studio-redesign .hero::before,.studio-redesign .hero::after {display:none;}
 .studio-hero-grid {display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,5vw,82px);align-items:center;}
-.studio-redesign .hero-copy {max-width:none;}
+.studio-redesign .hero-copy {grid-area:auto;min-width:0;max-width:none;}
 .studio-redesign .hero h1 {font-size:clamp(3.65rem,6.65vw,7.2rem);line-height:.98;letter-spacing:-.075em;margin:24px 0 26px;max-width:780px;}
 .studio-redesign .hero h1 em {font-style:normal;color:#c8f545;}
 .studio-redesign .hero-lede {max-width:560px;font-size:clamp(1rem,1.35vw,1.17rem);line-height:1.8;color:var(--site-slate);margin-bottom:28px;}
