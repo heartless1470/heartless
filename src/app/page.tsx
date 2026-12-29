@@ -1,3 +1,4 @@
+import "./studio-redesign.css";
 import Navbar from "@/components/site/Navbar";
 import Hero from "@/components/site/Hero";
 import Proof from "@/components/site/Proof";
@@ -11,16 +12,16 @@ import PersonalProjects from "@/components/site/PersonalProjects";
 
 export default function Home() {
   return (
-    <main className="site-shell developer-site">
+    <main className="site-shell developer-site studio-redesign">
       <a className="developer-skip" href="#work">Skip to work</a>
       <Navbar />
       <Hero />
-      <Founder />
+      <Services />
       <FeaturedCase />
       <Proof />
       <PersonalProjects />
       <CraftLab />
-      <Services />
+      <Founder />
       <Process />
       <FAQ />
       <BriefForm />
