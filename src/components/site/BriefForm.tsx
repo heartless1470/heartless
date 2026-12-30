@@ -1,15 +1,31 @@
 "use client";
 
-import { FormEvent, useRef, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 
 const CONTACT_EMAIL = "astrocodestudio@gmail.com";
 
-const services = ["Website design & redesign", "Custom business web apps", "Website care"];
+import { serviceOptions, type ServiceOption } from "./ServiceSelectLink";
 
 export default function BriefForm() {
   const [step, setStep] = useState(1);
   const [summary, setSummary] = useState("");
   const [opened, setOpened] = useState(false);
+  const [service, setService] = useState<ServiceOption | "">("");
+  const [generated, setGenerated] = useState("");
+  const [copyStatus, setCopyStatus] = useState("");
+  const summaryEdited = useRef(false);
+  useEffect(() => {
+    const selectService = (event: Event) => {
+      const value = (event as CustomEvent<unknown>).detail;
+      if (serviceOptions.includes(value as ServiceOption)) {
+        setService(value as ServiceOption);
+        setStep(1);
+        setOpened(false);
+      }
+    };
+    window.addEventListener("astro:service", selectService);
+    return () => window.removeEventListener("astro:service", selectService);
+  }, []);
   const form = useRef<HTMLFormElement>(null);
 
   function goTo(nextStep: number) {
@@ -32,9 +48,24 @@ export default function BriefForm() {
     if (nextStep === 4 && form.current) {
       const data = new FormData(form.current);
       const labels: Record<string, string> = {name: "Name", business: "Business", email: "Email", phone: "Phone / WhatsApp", service: "Service", website: "Current website", timeline: "Timeline", budget: "Budget (optional)", problem: "The project", outcome: "Desired outcome"};
-      setSummary(Array.from(data.entries()).filter(([key]) => key !== "summary").map(([key, value]) => `${labels[key] || key}: ${String(value).trim() || "Not provided"}`).join("\n"));
+      const nextSummary = Array.from(data.entries()).filter(([key]) => key !== "summary").map(([key, value]) => `${labels[key] || key}: ${String(value).trim() || "Not provided"}`).join("\n");
+      setGenerated(nextSummary);
+      if (!summaryEdited.current) setSummary(nextSummary);
+      setCopyStatus("");
     }
     goTo(nextStep);
+  }
+
+  async function copyBrief() {
+    try {
+      await navigator.clipboard.writeText(summary);
+      setCopyStatus("Brief copied. Nothing has been sent.");
+    } catch {
+      const field = form.current?.querySelector<HTMLTextAreaElement>('[name="summary"]');
+      field?.focus();
+      field?.select();
+      setCopyStatus("Brief selected. Use your device’s Copy command.");
+    }
   }
 
   function submitBrief(event: FormEvent<HTMLFormElement>) {
@@ -81,9 +112,9 @@ export default function BriefForm() {
           <fieldset className={step === 2 ? "form-step active" : "form-step"}>
             <legend>The project</legend>
             <label>Service
-              <select name="service" required defaultValue="">
+              <select name="service" required value={service} onChange={(event) => setService(event.target.value as ServiceOption)}>
                 <option value="" disabled>Select a service</option>
-                {services.map((service) => <option key={service}>{service}</option>)}
+                {serviceOptions.map((service) => <option key={service}>{service}</option>)}
               </select>
             </label>
             <label>Current website, if any<input name="website" type="url" placeholder="https://" /></label>
@@ -101,8 +132,11 @@ export default function BriefForm() {
           </fieldset>
           <fieldset className={step === 4 ? "form-step active" : "form-step"}>
             <legend>Make it yours, then send</legend>
-            <label>Your editable brief<textarea name="summary" rows={12} value={summary} onChange={(event) => setSummary(event.target.value)} required /></label>
+            <label>Your editable brief<textarea name="summary" rows={12} value={summary} onChange={(event) => {summaryEdited.current = true; setSummary(event.target.value); setOpened(false); setCopyStatus("");}} required /></label>
             <div className="form-actions"><button className="text-button" type="button" onClick={() => goTo(3)}>Back</button><button className="button" type="submit">Open email draft ↗</button></div>
+            <div className="studio-review-tools"><button className="text-button" type="button" onClick={copyBrief}>Copy brief</button>{summary !== generated && <button className="text-button" type="button" onClick={() => {summaryEdited.current = false; setSummary(generated); setOpened(false); setCopyStatus("Brief rebuilt from your answers.");}}>Rebuild from answers</button>}</div>
+            {summary !== generated && <p className="form-note">Your edited brief has been kept. Review it before sending, or rebuild it using your latest answers.</p>}
+            {copyStatus && <p role="status" className="form-note">{copyStatus}</p>}
             <p className="form-note">I only receive your brief after you send it from your email app. This website does not store your form entries. You can also copy your brief and email it directly.</p>
             {opened && <p className="form-note" role="status">Your email app was requested. Nothing has been sent yet. If it did not open, copy the brief above and email astrocodestudio@gmail.com.</p>}
           </fieldset>

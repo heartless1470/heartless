@@ -5,10 +5,10 @@ import { useState } from "react";
 import BrandMark from "./BrandMark";
 
 const links = [
+  ["Services", "#services"],
   ["Work", "#work"],
   ["About", "#about"],
-  ["The craft", "#craft"],
-  ["Services", "#services"],
+  ["Process", "#process"],
 ];
 
 export default function Navbar() {

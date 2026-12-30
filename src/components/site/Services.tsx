@@ -1,4 +1,4 @@
-import Link from "next/link";
+import ServiceSelectLink, { type ServiceOption } from "./ServiceSelectLink";
 
 type IconName = "refresh" | "redesign" | "systems" | "care";
 
@@ -16,7 +16,7 @@ function ServiceIcon({ name }: { name: IconName }) {
 const services: Array<{
   number: string;
   icon: IconName;
-  title: string;
+  title: ServiceOption;
   summary: string;
   detail: string;
   id?: string;
@@ -64,7 +64,7 @@ export default function Services() {
           <article className="service-card" id={service.id} key={service.title}>
             <div className="service-meta"><span className="service-number">{service.number}</span><ServiceIcon name={service.icon} /></div>
             <div><h3>{service.title}</h3><p className="service-summary">{service.summary}</p></div>
-            <div className="service-detail"><p>{service.detail}</p><Link className="service-link" href="#brief">Discuss this service <span aria-hidden="true">→</span></Link></div>
+            <div className="service-detail"><p>{service.detail}</p><ServiceSelectLink service={service.title}>Discuss this service <span aria-hidden="true">↗</span></ServiceSelectLink></div>
           </article>
         ))}
       </div>
